@@ -272,15 +272,22 @@ h1, h2, h3, h4, .card-title { letter-spacing: -0.015em; font-weight: 600; }
 }
 .care-name { font-family: var(--font-heading); font-size: 19px; line-height: 1.3; }
 
-/* — site QR code (admin) — */
+/* — site QR code (admin) — a round sticker: the name in the top cap, the
+   code below it. Everything is sized off --d so the screen, the print and
+   the downloaded PNG (drawn in downloadSiteQr) share one geometry. — */
 .site-qr {
-  display: inline-flex; flex-direction: column; align-items: center; gap: 12px;
-  padding: 28px 36px 24px; background: #fff; border: 1px solid var(--color-divider);
+  --d: 300px;
+  position: relative; display: block; width: var(--d); height: var(--d);
+  border-radius: 50%; background: #fff; border: 1px solid var(--color-divider);
 }
-.site-qr-brand { font-family: var(--font-heading); font-size: 18px; letter-spacing: 0.3em; color: var(--color-accent); }
-.site-qr-code { display: block; width: 240px; height: 240px; }
+.site-qr-brand {
+  position: absolute; left: 0; right: 0; top: 18%; transform: translateY(-50%);
+  text-align: center; line-height: 1;
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: calc(var(--d) * 0.095); letter-spacing: 0.12em; color: var(--color-accent);
+}
+.site-qr-code { position: absolute; left: 22%; top: 29%; width: 56%; height: 56%; }
 .site-qr-code canvas, .site-qr-code img { width: 100% !important; height: 100% !important; display: block; }
-.site-qr-url { font-size: 15px; letter-spacing: 0.06em; color: #241f18; }
 
 /* Printing from the QR tab prints only the code. Everything that is neither
    the sheet, inside it, nor an ancestor of it leaves the layout, and the
@@ -292,11 +299,9 @@ h1, h2, h3, h4, .card-title { letter-spacing: -0.015em; font-weight: 600; }
   body:has(#qr-print-sheet) *:not(:has(#qr-print-sheet)):not(#qr-print-sheet):not(#qr-print-sheet *) { display: none !important; }
   html:has(#qr-print-sheet), body:has(#qr-print-sheet) :has(#qr-print-sheet) { padding: 0 !important; margin: 0 !important; max-width: none !important; background: #fff !important; }
   #qr-print-sheet { display: flex; justify-content: center; padding-top: 30mm !important; }
-  /* the white space around the code is part of it — scanners need it */
-  .site-qr { border: 0; padding: 8mm; gap: 6mm; }
-  .site-qr-brand { font-size: 20pt; }
-  .site-qr-code { width: 80mm; height: 80mm; }
-  .site-qr-url { font-size: 14pt; }
+  /* the thin ring stays as a cutting line; the white around the code is
+     its quiet zone, which scanners need */
+  .site-qr { --d: 45mm; border: 0.3mm solid #cfc8bf; }
 }
 
 @media (max-width: 900px) {

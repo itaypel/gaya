@@ -972,22 +972,40 @@ class App {
       correctLevel: window.QRCode.CorrectLevel.M
     });
   }
-  // The rendered code has no white border of its own, and scanners need one
-  // (a "quiet zone"), so the downloaded PNG gets it added around the edge.
+  // The download is the round sticker itself: a white disc on a transparent
+  // background, the brand name in the top cap and the code below it. The
+  // geometry matches .site-qr in the CSS, so the PNG and the print agree.
+  // The code's square corners stay well inside the circle, and the white
+  // around it is the quiet zone scanners need.
   downloadSiteQr() {
     const src = this.root.querySelector('[data-site-qr] canvas');
     if (!src) return;
-    const pad = Math.round(src.width * 0.08);
+    const brandEl = this.root.querySelector('.site-qr-brand');
+    const cs = brandEl ? getComputedStyle(brandEl) : null;
+    const D = 1600;
     const c = document.createElement('canvas');
-    c.width = src.width + pad * 2;
-    c.height = src.height + pad * 2;
+    c.width = D;
+    c.height = D;
     const g = c.getContext('2d');
+    g.beginPath();
+    g.arc(D / 2, D / 2, D / 2 - 2, 0, Math.PI * 2);
     g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(src, pad, pad);
+    g.fill();
+    g.lineWidth = 4;
+    g.strokeStyle = 'rgba(45, 36, 28, 0.18)';
+    g.stroke();
+    g.imageSmoothingEnabled = false;
+    g.drawImage(src, D * 0.22, D * 0.29, D * 0.56, D * 0.56);
+    g.fillStyle = (cs && cs.color) || '#8a5c1e';
+    g.font = `${(cs && cs.fontWeight) || 600} ${Math.round(D * 0.095)}px ${(cs && cs.fontFamily) || 'Assistant, sans-serif'}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.direction = 'rtl';
+    if ('letterSpacing' in g) g.letterSpacing = `${Math.round(D * 0.095 * 0.12)}px`;
+    g.fillText('גאיה', D / 2, D * 0.18);
     const a = document.createElement('a');
     a.href = c.toDataURL('image/png');
-    a.download = 'gaya-qr.png';
+    a.download = 'gaya-qr-sticker.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -2145,7 +2163,7 @@ class App {
     return `
     <section style="padding: 0 var(--pg) 80px">
       <div class="qr-screen-only" style="display: flex; flex-direction: column; gap: 18px; max-width: 640px; padding-bottom: 30px">
-        <p style="margin: 0; font-size: 15px; line-height: 1.85; color: var(--color-neutral-800)">קוד אחד שמוביל לאתר — לכרטיס ביקור, לשלט בסטודיו או למדבקה על אריזה. אפשר להדפיס אותו מכאן או להוריד כתמונה ולשלב בעיצוב.</p>
+        <p style="margin: 0; font-size: 15px; line-height: 1.85; color: var(--color-neutral-800)">מדבקה עגולה עם קוד שמוביל לאתר — להדבקה על העציצים. אפשר להדפיס אותה מכאן או להוריד כתמונה (עם רקע שקוף מסביב לעיגול) ולשלוח לבית דפוס.</p>
         <div style="display: flex; gap: 12px; flex-wrap: wrap">
           <button class="btn btn-primary" data-act="qrDownload">הורדה כתמונה</button>
           <button class="btn btn-secondary" data-act="qrPrint">הדפסה</button>
@@ -2155,7 +2173,6 @@ class App {
         <div class="site-qr">
           <span class="site-qr-brand">גאיה</span>
           <span class="site-qr-code" data-site-qr="1" role="img" aria-label="קוד QR לכתובת gayaplants.com"></span>
-          <span class="site-qr-url">gayaplants.com</span>
         </div>
       </div>
     </section>`;
